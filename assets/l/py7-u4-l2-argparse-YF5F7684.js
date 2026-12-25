@@ -1,0 +1,55 @@
+import{l as s,a as e,v as t,c as r,E as n,x as a,w as o,s as i,z as l,d as p}from"../make-Kd3lsVqR.js";import"../grade-CjTmqU_K.js";import"../index-B1vrO8jr.js";const m=s("py7-u4-l2-argparse","Command Line Programs","sys.argv, argparse, --help and exit codes.","P7.4",[e("py7.4-argv","`show.py` prints `sys.argv`, the list of words from the command line. The folder is called `My Files`. What do you see?",["`['show.py', 'My', 'Files']`",["`['show.py', 'My Files']`","For you it is one folder. But the terminal cuts at the space."],["`['My', 'Files']`","The name of the script is always the first item."]],'The terminal cuts the line at spaces, before Python starts. If you write quotes, `"My Files"`, it stays one word. Every item is a text.',"At which character does the terminal cut the line?",{v:t("$ python3 show.py My Files",{lang:"text"})}),r("py7.4-option","Reading `sys.argv` by hand is a lot of work. `argparse` does it for you. You only say which arguments there are. Tap each part.",n([["p.add_argument(","one more argument","First you make the parser: `p = argparse.ArgumentParser()`. Then you call this for each argument."],['"--days"',"an option","With two dashes, the argument is optional. Without dashes, it is required."],", ",["type=int","converts",'`"7"` becomes the number 7. For `ten`, the user gets a clear error message.'],`,
+               `,["default=30","if left out","This value is used if the user doesn’t write `--days`."],")"]),"You say what is allowed. argparse does the rest.",{gate:!0}),a("py7.4-positional py7.4-option","The folder is required, the days are optional. (Normally `parse_args` reads `sys.argv`. Here you pass a list of words.)",`import argparse
+p = argparse.ArgumentParser()
+p.add_argument("⟦folder⟧")
+p.add_argument("⟦--days⟧", type=int,
+               default=30)
+a = p.parse_args(["Desktop"])
+print(a.folder, a.days)`,["--folder","days","a.days"],"Without dashes, it is a ==positional argument==: its position decides. With two dashes, it is an ==option==. In the result, both are normal attributes.","Which one is found by its position? Which one by its name?",{out:"Desktop 30"}),e("py7.4-flag","`--dry-run` has no value: the user writes it or not. What does this print?",["`False True`",["`None True`","With `store_true`, you get `False` if it is missing, not `None`."],["`True True`","If it is missing, the value is False."]],'`action="store_true"` makes a ==flag==: an argument without a value. The dash in the name becomes an underscore, because `a.dry-run` would mean minus.',"In the first call, the list is empty. So was the flag written?",{v:t(`import argparse
+p = argparse.ArgumentParser()
+p.add_argument("--dry-run",
+    action="store_true")
+a = p.parse_args([])
+b = p.parse_args(["--dry-run"])
+print(a.dry_run, b.dry_run)`,{out:"False True"})}),o("py7.4-option","A file is 20 days old, and the limit is 7 days. The program crashes. Which line leaves the 7 as a text?",`import argparse
+p = argparse.ArgumentParser()
+p.add_argument("--days")
+words = ["--days", "7"]
+a = p.parse_args(words)
+if 20 > a.days:
+    print("Old")`,3,'p.add_argument("--days", type=int)','Words from the command line are text, and you can’t compare 20 with `"7"`. With `type=int`, `argparse` converts them.',"Which type does `a.days` have? Where can you say that it should be a number?",{err:"TypeError: '>' not supported between instances of 'int' and 'str'",out:"Old"}),r("py7.4-help","Nobody wrote this help page. `argparse` makes it from your arguments and their `help=` texts.",t(`$ python3 butler.py --help
+usage: butler.py [-h] [--dry-run]
+                 folder
+
+positional arguments:
+  folder      what to tidy
+
+options:
+  -h, --help  show this help
+              message and exit
+  --dry-run   only say it`,{lang:"text"}),"Square brackets mean that the argument is optional."),e("py7.4-exit-code py7.4-help","After an error, `echo $?` shows the ==exit code== of the program (in PowerShell: `$LASTEXITCODE`). What does the 2 mean?",["It tells other programs that this one failed",["It found two mistakes","It doesn’t count anything. Every number except 0 means “failed”."],["It tried twice","It stopped immediately."]],"Every program ends with a number. 0 means that it worked, any other number means that it failed. Another program can’t understand the message, but it can check this number. `argparse` uses 2 for wrong arguments.","The message is for people. Who needs the number?",{v:t(`$ python3 b.py mess --days ten
+usage: b.py [-h] [--days DAYS]
+            folder
+b.py: error: argument --days:
+  invalid int value: 'ten'
+$ echo $?
+2`,{lang:"text"})}),e("py7.4-stderr","`check.py` prints one normal line and one line with `file=sys.stderr`. The `>` sends the output into a file. What do you see on the **screen**?",["`1 locked`",["`3 files moved`","This is the normal output. It is now in `log.txt`."],["Nothing","`>` takes only the normal output, not the errors."]],"A program has two outputs: one for normal text and one for errors. `>` moves only the normal one into the file. So you still see the errors.","Which of the two lines goes into the file?",{v:t(`print("3 files moved")
+print("1 locked",
+      file=sys.stderr)
+
+$ python3 check.py > log.txt`,{lang:"text"}),sure:!0,role:"miscon"}),a("py7.4-exit-code py7.4-stderr","If there is no folder, print an error message, and return a code that shows the failure.",`import sys
+def main(folder):
+    if not folder:
+        print("Which folder?",
+              file=sys.⟦stderr⟧)
+        return ⟦1⟧
+    print("Tidying", folder)
+    return 0
+print(main(""))`,["stdout","0","True"],"At the end of a real program, you write `sys.exit(main())`. The number that `main` returns becomes the exit code. (Here `print` shows it.)","It didn’t work, so which number is wrong here: 0 or 1? And where do error messages go?",{out:"1"}),i("py7.4-positional py7.4-option py7.4-flag","A program should get four new arguments. Which kind is right for each one?",{"Positional (required)":["Which folder to clean up"],"Option with a value":["The maximum number of files, normally 100","Another name for the log file"],Flag:["Print every step"]},"If the program can’t work without it: positional. If there is a good default: an option with a value. If it is only yes or no: a flag.","Can the program work without it? And does it need a value, or only yes or no?"),e("py3.5-main-guard","You write `import butler` in a test, and the program immediately starts to clean up your folder. What is missing in `butler.py`?",['`if __name__ == "__main__":`',["`sys.exit(0)` at the end","At that point, it has already cleaned up."],["A `--dry-run` flag","That is useful too. But an import shouldn’t start anything."]],"An import runs the whole file. Everything that should run only when you start the program goes under this line.","Is the file started directly here, or is it imported?"),l("py7.4-option py7.4-flag","Add two more arguments: `--days`, a whole number with the default 30, and the flag `--dry-run`.",`p.add_argument("--days", type=int,
+               default=30)
+p.add_argument("--dry-run",
+    action="store_true")`,"With these two calls, you also get the conversion, an error message for `ten`, and a line in `--help`.","You need one call for each. One has a type and a default, the other has an action.",{given:`import argparse
+p = argparse.ArgumentParser()
+p.add_argument("folder")`,then:`a = p.parse_args(["x"])
+b = p.parse_args(["--days", "7",
+    "x", "--dry-run"])`,tests:{"a.days, a.dry_run":"(30, False)","b.days, b.dry_run":"(7, True)"},keys:["p.add_argument(",'"--days"','"--dry-run"',"type=int","default=","action=",'"store_true"']}),p(["`sys.argv` has the words of the command line. All of them are text",'`"folder"` is required, `"--days"` is optional','`type=int`, `default=30`, `action="store_true"`',"You get `--help` for free","Exit code 0 means that it worked. Error messages go to `sys.stderr`"],"Now your script works like a real command.")]),y=JSON.parse(`{"1apqy4s47":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["p",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"ArgumentParser","s":"ArgumentParser(prog='lesson.py'…"}}},{"l":2,"o":0},{"l":3,"f":[{"n":"main","v":[["p",{"r":"1"}],["words",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"list","i":["'--days'","'7'"]}}},{"l":4,"f":[{"n":"main","v":[["p",{"r":"1"}],["words",{"r":"2"}],["a",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Namespace","s":"Namespace(days='7')"}}},{"l":5,"o":0,"e":"exc","err":"TypeError: '>' not supported between instances of 'int' and 'str'"}],"out":"","err":"TypeError: '>' not supported between instances of 'int' and 'str'"},"1o4gb7a4h":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["p",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"ArgumentParser","s":"ArgumentParser(prog='lesson.py'…"}}},{"l":2,"o":0},{"l":3,"f":[{"n":"main","v":[["p",{"r":"1"}],["words",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"list","i":["'--days'","'7'"]}}},{"l":4,"f":[{"n":"main","v":[["p",{"r":"1"}],["words",{"r":"2"}],["a",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Namespace","s":"Namespace(days=7)"}}},{"l":5,"o":0,"b":1},{"l":6,"o":4}],"out":"Old\\n"},"1tl9mnf56":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["p",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"ArgumentParser","s":"ArgumentParser(prog='lesson.py'…"}}},{"l":2,"o":0},{"l":3,"o":0},{"l":5,"f":[{"n":"main","v":[["p",{"r":"1"}],["a",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"Namespace","s":"Namespace(folder='Desktop', day…"}}},{"l":6,"o":11}],"out":"Desktop 30\\n"},"1v4bg9154":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["main",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"main"}}},{"l":1,"f":[{"n":"main","v":[["main",{"r":"1"}]],"l":8},{"n":"main","v":[["folder","''"]]}],"o":0,"e":"call"},{"l":2,"o":0,"b":1},{"l":3,"o":0},{"l":5,"o":0,"e":"return","rv":"1"},{"l":8,"f":[{"n":"main","v":[["main",{"r":"1"}]]}],"o":2}],"out":"1\\n"},"2sgh4p4z":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["p",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"ArgumentParser","s":"ArgumentParser(prog='lesson.py'…"}}},{"l":2,"o":0},{"l":4,"f":[{"n":"main","v":[["p",{"r":"1"}],["a",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"Namespace","s":"Namespace(dry_run=False)"}}},{"l":5,"f":[{"n":"main","v":[["p",{"r":"1"}],["a",{"r":"2"}],["b",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Namespace","s":"Namespace(dry_run=True)"}}},{"l":6,"o":11}],"out":"False True\\n"},"d0oa8y7d":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["p",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"ArgumentParser","s":"ArgumentParser(prog='lesson.py'…"}}},{"l":2,"o":0},{"l":3,"o":0},{"l":5,"o":0},{"l":7,"f":[{"n":"main","v":[["p",{"r":"1"}],["a",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"Namespace","s":"Namespace(folder='x', days=30, …"}}},{"l":8,"f":[{"n":"main","v":[["p",{"r":"1"}],["a",{"r":"2"}],["b",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Namespace","s":"Namespace(folder='x', days=7, d…"}}}],"out":""}}`);export{m as default,y as traces};

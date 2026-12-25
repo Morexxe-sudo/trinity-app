@@ -1,0 +1,58 @@
+import{l as d,a as e,k as r,c as n,E as u,x as s,v as t,t as l,z as c,d as f}from"../make-Kd3lsVqR.js";import"../grade-CjTmqU_K.js";import"../index-B1vrO8jr.js";const o=(i,h="Recorded with Python 3.14.",a)=>t(i,{lang:"pyx",caption:h,...a&&{out:a}}),p=d("py10-u2-l2-threads","Threads","ThreadPoolExecutor, futures, Lock and Queue.","P10.2",[e("","Every flight takes one second. There are three birds, and each one gets its own ==thread==. When is the program finished?",["After 1 second",["After 3 seconds","That would be a loop without threads. Here all three wait at the same time."],["Immediately, it doesn’t wait","The `with` block ends only when all threads are finished."]],"Recorded: 1.00 s, not 3.00 s. While a thread waits, it doesn’t need the GIL, so the next bird can start. (FastAPI answers your visitors in the same way.)","Can three birds be away at the same time?",{v:r(o(`with ThreadPoolExecutor() as pool:
+    pool.map(fly, birds)`,""),{type:"lanes",jobs:[{name:"Olga",does:"wait 1"},{name:"Bo",does:"wait 1"},{name:"Gus",does:"wait 1"}],ways:[{how:"threads"}],still:!0})}),n("py10.2-thread-pool","This is enough for most jobs. Tap each part.",u(["with ",["ThreadPoolExecutor","the pool","A group of threads that do the work. It comes from `concurrent.futures`."],["()","how many","Without a number, Python chooses one. With `(8)`, at most eight jobs run at the same time, and the others wait."],` as pool:
+    `,["back","the results","You can read them in a `for` loop."]," = pool.",["map","one job for each item","This is like the normal `map`: call this function for each item."],"(",["fly","without brackets","You pass the function. The pool calls it."],", birds)"]),"A pool is a group of threads.",{gate:!0}),e("py10.2-map-order py10.2-thread-pool","Gus needs 0.4 seconds, Olga 0.1. Which line is printed **first**?",["`Gus is back`",["`Olga is back`","She is back first. But `map` returns the results in the order of the list."],["It is different every time","The times can change, but the order of `map` doesn’t."]],"`map` keeps the order of your list. So you always know which result belongs to which bird. Olga’s result waits until Gus is back.","In which order do you pass the names?",{v:r(o(`back = pool.map(fly,
+                ["Gus", "Olga"])
+for line in back:
+    print(line)`,""),{type:"lanes",jobs:[{name:"Gus",does:"wait 0.4"},{name:"Olga",does:"wait 0.1"}],ways:[{how:"threads"}],still:!0})}),s("py10.2-future","For a single job, use `submit`. It immediately returns a ==future==: an object that will contain the result later.",`from concurrent.futures import (
+    ThreadPoolExecutor as Pool)
+def fly(bird):
+    return bird + " is back"
+with Pool() as pool:
+    job = pool.⟦submit⟧(fly, "Olga")
+    print("Time for tea")
+    print(job.⟦result⟧())`,["map","run"],"`submit` doesn’t wait, but `result()` does. Between them, your program can do other things.","First start the job. Then ask the future for the result.",{out:`Time for tea
+Olga is back`}),e("py10.2-future py4.1-swallowed","The thread for Bo raises an error. What do you see?",["`Bo is off`, and nothing else",["`Bo is off`, then the traceback","That would be helpful. But the error is in the future, and nobody asked for it."],["Only the traceback","`print` runs in the main thread, so it isn’t affected by the error."]],"The error waits in the future until you call `.result()`. **So always call it**, even if you don’t need the result.","Where is the result stored? And where is an error stored?",{v:t(`from concurrent.futures import (
+    ThreadPoolExecutor as Pool)
+def fly(bird):
+    raise ValueError("fog")
+with Pool() as pool:
+    job = pool.submit(fly, "Bo")
+    print("Bo is off")`,{out:"Bo is off"}),sure:!0,role:"miscon"}),l("py10.2-race","Two threads take a stamp from the same box. Both read the number before one of them writes the new one. What does the program print?","99","Two stamps are gone, but the box says that only one is gone. The result depends on which thread is faster. This is called a ==race condition==.","Which number did Bo’s thread read?",{v:t(`box = 100
+olga = box      # Olga’s thread
+bo = box        # Bo’s thread
+box = olga - 1  # Olga’s thread
+box = bo - 1    # Bo’s thread
+print(box)`,{out:"99"})}),n("py10.2-race","Now a real test: 100 letters, 100 stamps, eight threads. At the end, **0** stamps should be left. This is the result of three runs:",o(`def take(letter):
+    global box
+    n = box
+    sleep(0.001)
+    box = n - 1`,"Recorded with Python 3.14. There was no error and no warning.",`left over: 86
+left over: 87
+left over: 87`),"The result can be different each time."),e("py10.2-race py10.2-gil","But there is the GIL, and only one thread runs at a time. So is `box -= 1` safe without a lock?",["No, Python doesn’t promise that",["Yes, that is what the GIL is for","It protects only the inside of Python. Another thread can still run between your reading and your writing."],["Yes, but only for numbers","The problem is the time between reading and writing, not the type."]],"Recorded: eight threads did `count += 1` 800,000 times. Normal Python 3.14 counted 800,000, but only by luck. The free-threaded build counted 143,480.","How many steps does `box -= 1` have? Read, calculate, write.",{sure:!0,role:"miscon"}),s("py10.2-lock","Only the thread that has the lock may use the box. Complete the code.",`from threading import Lock
+box, lock = 100, Lock()
+
+def take():
+    global box
+    ⟦with⟧ ⟦lock⟧:
+        box -= 1
+take()
+print(box)`,["try","box"],"`with` takes the lock and gives it back at the end, even after an error. With the lock, exactly 0 stamps were left in the recorded run.","Which word makes sure that something is always given back at the end?",{out:"99"}),e("py10.2-lock","Somebody adds the lock like this. There are still 87 stamps left. Why?",["It reads the box outside the lock",["The lock is broken","The lock works. But only one of the steps is inside it."],["Eight threads need eight locks","Then every thread would have its own lock, and nobody would wait."]],"When the thread writes, its `n` is already too old. **Reading and writing** must both be inside the lock.","Which line can two threads run at the same time?",{v:o(`def take(letter):
+    global box
+    n = box
+    sleep(0.001)
+    with lock:
+        box = n - 1`)}),l("py10.2-queue","Often you don’t need a lock: pass the jobs through a `Queue`. One thread puts jobs in, and others take them out with `get`. If the queue is empty, `get` waits. What does this print?","card","First in, first out. Each job goes to exactly one thread. A queue already has a lock inside.","Which one was put in first?",{text:!0,v:t(`from queue import Queue
+
+jobs = Queue()
+jobs.put("card")
+jobs.put("bill")
+print(jobs.get())`,{out:"card"})}),c("py10.2-lock py3.3-global","Now write a safe `take(n)`. If there are at least `n` stamps, take them and return `True`, otherwise return `False`. Check **and** take inside the lock.",`def take(n):
+    global box
+    with lock:
+        if box < n:
+            return False
+        box -= n
+        return True`,"No other thread can change the box between checking and taking. And `return` inside `with` also gives the lock back.","Everything that uses `box` goes inside `with lock:`.",{given:`from threading import Lock
+box, lock = 10, Lock()`,starter:`def take(n):
+    global box
+`,tests:{"[take(3), take(9), take(7), box]":"[True, False, True, 0]"},need:[{re:"with\\s+lock",say:"Put the work inside `with lock:`."}],keys:["with lock:","if","box","n","return","True","False","-="]}),f(["`with ThreadPoolExecutor() as pool:` and `pool.map(f, xs)`","`submit` gives a future. `.result()` gives the result or the error","If several threads read, change and write the same value, you get a **race condition**","Put all three steps inside `with lock:`. Or use a `Queue`"],"Read, change and write inside one lock.")]),w=JSON.parse(`{"12sw1qr40":{"steps":[{"l":0,"f":[{"n":"main","v":[["box","100"]]}],"o":0},{"l":1,"f":[{"n":"main","v":[["box","100"],["olga","100"]]}],"o":0},{"l":2,"f":[{"n":"main","v":[["box","100"],["olga","100"],["bo","100"]]}],"o":0},{"l":3,"f":[{"n":"main","v":[["box","99"],["olga","100"],["bo","100"]]}],"o":0},{"l":4,"o":0},{"l":5,"o":3}],"out":"99\\n"},"1ktmon32j":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["jobs",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"Queue","s":"queue.Queue object"}}},{"l":3,"o":0},{"l":4,"o":0},{"l":5,"o":5}],"out":"card\\n"},"1m8m82d4u":{"steps":[{"l":0,"f":[{"n":"main","v":[["Lock","lock"]]}],"o":0},{"l":1,"f":[{"n":"main","v":[["Lock","lock"],["box","10"],["lock",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"lock","s":"unlocked _thread.lock object"}}},{"l":2,"f":[{"n":"main","v":[["Lock","lock"],["box","10"],["lock",{"r":"1"}],["take",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"take"}}}],"out":""},"1t1fknm3k":{"steps":[{"l":0,"f":[{"n":"main","v":[["Lock","lock"]]}],"o":0},{"l":1,"f":[{"n":"main","v":[["Lock","lock"],["box","100"],["lock",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"lock","s":"unlocked _thread.lock object"}}},{"l":3,"f":[{"n":"main","v":[["Lock","lock"],["box","100"],["lock",{"r":"1"}],["take",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"take"}}},{"l":3,"f":[{"n":"main","v":[["Lock","lock"],["box","100"],["lock",{"r":"1"}],["take",{"r":"2"}]],"l":7},{"n":"take","v":[]}],"o":0,"e":"call"},{"l":5,"o":0,"h":{"1":{"t":"lock","s":"locked _thread.lock object"}}},{"l":6,"f":[{"n":"main","v":[["Lock","lock"],["box","99"],["lock",{"r":"1"}],["take",{"r":"2"}]],"l":7},0],"o":0},{"l":5,"o":0,"e":"return","h":{"1":{"t":"lock","s":"unlocked _thread.lock object"}}},{"l":7,"f":[{"n":"main","v":[["Lock","lock"],["box","99"],["lock",{"r":"1"}],["take",{"r":"2"}]]}],"o":0},{"l":8,"o":3}],"out":"99\\n"},"dkymv55y":{"steps":[{"l":0,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"]]}],"o":0},{"l":2,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"fly"}}},{"l":4,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}],["pool",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"ThreadPoolExecutor","s":"concurrent.futures.thread.Threa…"}}},{"l":2,"f":[{"n":"fly","v":[["bird","'Olga'"]]}],"o":0,"e":"call"},{"l":3,"o":0,"e":"return","rv":"'Olga is back'"},{"l":5,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}],["pool",{"r":"2"}],["job",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Future","s":"Future state=finished returned …"}}},{"l":6,"o":13},{"l":7,"o":26},{"l":4,"o":26}],"out":"Time for tea\\nOlga is back\\n"},"sakdzd54":{"steps":[{"l":0,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"]]}],"o":0},{"l":2,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"fly"}}},{"l":4,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}],["pool",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"ThreadPoolExecutor","s":"concurrent.futures.thread.Threa…"}}},{"l":2,"f":[{"n":"fly","v":[["bird","'Bo'"]]}],"o":0,"e":"call"},{"l":3,"o":0,"e":"exc","err":"ValueError: fog"},{"l":5,"f":[{"n":"main","v":[["Pool","ThreadPoolExecutor"],["fly",{"r":"1"}],["pool",{"r":"2"}],["job",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"Future","s":"Future state=finished raised Va…"}}},{"l":6,"o":10},{"l":4,"o":10}],"out":"Bo is off\\n"},"v591l0u41":{"axis":1,"ways":[{"total":1,"ends":[{"at":1,"how":"ok"},{"at":1,"how":"ok"},{"at":1,"how":"ok"}],"rows":[[["wait",0,1]],[["wait",0,1]],[["wait",0,1]]],"sliced":false,"pc":1.01}]},"vygvq4g3b":{"axis":0.4,"ways":[{"total":0.4,"ends":[{"at":0.4,"how":"ok"},{"at":0.1,"how":"ok"}],"rows":[[["wait",0,0.4]],[["wait",0,0.1]]],"sliced":false,"pc":0.4}]}}`);export{p as default,w as traces};
