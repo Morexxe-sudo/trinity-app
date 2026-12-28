@@ -1,0 +1,75 @@
+import{J as n,K as e}from"../make-B3NwVEBQ.js";import"../grade-MwJCTwmX.js";import"../index-BL-_oYNG.js";const t="from trinity import small_ai",o=n("py9-u6-code","Programs with AI","P9.6",[e("Ask Once","robot",1,"Write `ask(ai, text)`. It sends one `user` message to the model and returns only the text of the answer. `ai.send(messages)` returns a dict with the key `text`.",`def ask(ai, text):
+    a = ai.send([{"role": "user", "text": text}])
+    return a["text"]`,"The message stands in a list, because a talk usually has more than one.","`ai.send` wants a **list** of messages. Each message is a dict with `role` and `text`.",{given:t,then:'print(ask(small_ai(), "My name is Bo."))',tests:{'ask(small_ai(), "My name is Ida.")':"'Nice to meet you, Ida.'"},keys:["def","ask(ai, text):","a","ai.send(","[",'{"role": "user",','"text": text}',"]",")","return",'a["text"]']}),e("How Many Tokens","scales",1,"Write `tokens(messages)`. It returns a rough number of tokens: for each message, the letters of its `text` divided by 4 and rounded **up**, and all of them added.",`def tokens(messages):
+    return sum(math.ceil(len(m["text"]) / 4)
+               for m in messages)`,"Real programs use a function of the provider, because every model cuts words in another way. But a rough number is enough to plan the costs.","`math.ceil` rounds up. What do you add up?",{given:"import math",tests:{'tokens([{"role": "user", "text": "Hello!"}])':"2",'tokens([{"role": "system", "text": "Be nice."}, {"role": "user", "text": "Hi"}])':"3","tokens([])":"0"},keys:["def","tokens(messages):","return","sum(","math.ceil(",'len(m["text"])',"/ 4)","for m in messages",")"]}),e("A Chat with Memory","chat",2,"Write the class `Chat(ai, rules)`. The talk starts with the rules as `system`. `say(text)` sends the whole talk and returns the answer. The question and the answer stay in the list `self.talk`.",`class Chat:
+    def __init__(self, ai, rules):
+        self.ai = ai
+        self.talk = [{"role": "system", "text": rules}]
+    def say(self, text):
+        self.talk.append({"role": "user", "text": text})
+        a = self.ai.send(self.talk)["text"]
+        self.talk.append(
+            {"role": "assistant", "text": a})
+        return a`,"Every chat program has such a list somewhere. If you delete it, the model has forgotten everything.","In `say`: append the question, send, append the answer, return it.",{given:t,then:`c = Chat(small_ai(), "Be nice.")
+a = c.say("My name is Bo.")
+b = c.say("What is my name?")`,tests:{b:"'Your name is Bo.'",'[m["role"] for m in c.talk]':"['system', 'user', 'assistant', 'user', 'assistant']"},keys:["class","Chat:","def","__init__(self, ai, rules):","self.ai","self.talk",'{"role": "system", "text": rules}',"say(self, text):",'{"role": "user", "text": text}','{"role": "assistant", "text": a}',".append(",'self.ai.send(self.talk)["text"]',"return a"]}),e("Cut Out the JSON","jsondoc",2,"Write `find_json(text)`. Models often write words around the JSON. The function returns the dict between the first `{` and the last `}`. If there is none, or if it can’t be read, it returns `None`.",`def find_json(text):
+    a, b = text.find("{"), text.rfind("}")
+    if a < 0:
+        return None
+    try:
+        return json.loads(text[a:b + 1])
+    except json.JSONDecodeError:
+        return None`,"`find` gives −1 if there is nothing, and `rfind` searches from the end. The nested `{}` inside don’t matter.",'`text.find("{")` and `text.rfind("}")`. For broken JSON, there is the `JSONDecodeError`.',{given:"import json",tests:{'find_json(\'Sure! {"a": {"b": 1}} Bye.\')':"{'a': {'b': 1}}",'find_json("Sorry, no.")':"None",'find_json("{oops}")':"None"},keys:["def","find_json(text):",'text.find("{")','text.rfind("}")',"if","< 0:","return","None","try:","json.loads(","text[a:b + 1]",")","except","json.JSONDecodeError:"]}),e("Only These Topics","folder",2,"Write `topic(answer)`. The model should answer with `card`, `late` or `lost`. But sometimes it writes `Late.`, `card!` or ` LOST`. Return the clean word. For everything else, return `other`.",`def topic(answer):
+    word = answer.strip().strip(".!").lower()
+    return word if word in TOPICS else "other"`,"Never trust that the answer is exactly one of your words. With `other`, the message goes to a person, and nothing gets lost.","Remove the spaces and the signs at the ends, and make the letters small. Then compare.",{given:'TOPICS = {"card", "late", "lost"}',tests:{'[topic(a) for a in ("late", "Late.", " LOST", "card!")]':"['late', 'late', 'lost', 'card']",'topic("I think it is about a card")':"'other'",'topic("")':"'other'"},keys:["def","topic(answer):","word","answer",".strip()",'.strip(".!")',".lower()","return","if","in TOPICS","else",'"other"']}),e("Describe a Function","nametag",2,'Write `describe(f)`. It makes the description of a tool from a Python function: `{"name": …, "about": …, "args": […]}`. `about` is the docstring (`f.__doc__`), and `args` is the list of the parameter names (`inspect.signature(f).parameters`).',`def describe(f):
+    return {"name": f.__name__,
+            "about": f.__doc__,
+            "args": list(
+                inspect.signature(f).parameters)}`,"Many libraries for agents do exactly this. So a good docstring helps people **and** models.","`f.__name__` is the name. `list(…)` of the parameters gives you their names.",{given:`import inspect
+def find_book(title, town):
+    """Gives the shelf of a book."""`,tests:{"describe(find_book)":"{'name': 'find_book', 'about': 'Gives the shelf of a book.', 'args': ['title', 'town']}",'describe(describe)["args"]':"['f']"},keys:["def","describe(f):","return",'{"name":',"f.__name__,",'"about":',"f.__doc__,",'"args":',"list(","inspect.signature(f).parameters",")","}"]}),e("Really?","shield",3,'Write `guarded(call, tools, risky, ok)`. If the name of the tool is in the set `risky`, first ask `ok(call)`. If this returns `False`, the result is `"refused"`. Otherwise call the function with its arguments and return the result.',`def guarded(call, tools, risky, ok):
+    name = call["name"]
+    if name in risky and not ok(call):
+        return "refused"
+    return tools[name](**call["args"])`,"`ok` is a function that you pass. In a real program, it shows a window with “Really?”. In a test, it is a `lambda`. The check happens **before** anything is done.","`and` helps here: `ok` is called only if the tool is risky.",{given:`done = []
+def delete(name):
+    done.append(name)
+    return "deleted"
+def find(name):
+    return "shelf 4"
+tools = {"delete": delete,
+         "find": find}`,then:`def go(name, answer):
+    call = {"name": name,
+            "args": {"name": "Fog"}}
+    return guarded(
+        call, tools, {"delete"},
+        lambda c: answer)
+r = [go("delete", False), list(done),
+     go("delete", True), list(done),
+     go("find", False)]`,tests:{r:"['refused', [], 'deleted', ['Fog'], 'shelf 4']"},keys:["def","guarded(call, tools, risky, ok):","name",'call["name"]',"if","in risky","and","not","ok(call):","return",'"refused"',"tools[name]",'(**call["args"])']}),e("Your Own Agent","assistant",3,"Write `agent(ai, question, tools, limit)`. Send the talk with `[describe(f) for f in tools.values()]`. As long as the model wants a tool, call it, append the result as text (role `tool`) and send again. Return the final text. After `limit` requests without one, raise a `RuntimeError`.",`def agent(ai, question, tools, limit):
+    about = [describe(f) for f in tools.values()]
+    talk = [{"role": "user", "text": question}]
+    for _ in range(limit):
+        a = ai.send(talk, about)
+        call = a["tool"]
+        if call is None:
+            return a["text"]
+        result = tools[call["name"]](**call["args"])
+        talk.append(
+            {"role": "tool", "text": str(result)})
+    raise RuntimeError("too many steps")`,"You wrote the core of an agent in about ten lines. Real ones have more tools, better error handling and a log, but the loop is the same.","A `for` loop up to `limit`. `return` if there is no tool, and the `raise` stands after the loop.",{given:t+`
+shelves = {"Fog": "shelf 4"}
+def find_book(title):
+    """Gives the shelf of a book."""
+    return shelves.get(title, "not here")
+def describe(f):
+    return {"name": f.__name__,
+        "about": f.__doc__,
+        "args": {"title": "text"}}
+tools = {"find_book": find_book}`,then:`try:
+    q = "find “Fog”"
+    agent(small_ai(), q, tools, 1)
+    end = "nothing"
+except RuntimeError:
+    end = "stopped"`,tests:{'agent(small_ai(), "Please find “Fog”.", tools, 5)':"'I looked it up: shelf 4'",'agent(small_ai(), "Please find “Owls”.", tools, 5)':"'I looked it up: not here'",end:"'stopped'"},keys:["def","agent(ai, question, tools, limit):","about","[describe(f) for f in tools.values()]","talk",'{"role": "user", "text": question}',"for _ in range(limit):","a","ai.send(talk, about)","call",'a["tool"]',"if","is None:","return",'a["text"]','tools[call["name"]](**call["args"])',"talk.append(",'{"role": "tool", "text": str(result)}','raise RuntimeError("too many steps")']})]),l=JSON.parse(`{"1a0it8m6k":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["find_book",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"find_book"}}},{"l":3,"f":[{"n":"main","v":[["find_book",{"r":"1"}],["describe",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"describe"}}}],"out":""},"3i915dg8":{"steps":[{"l":0,"f":[{"n":"main","v":[["done",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"list","i":[]}}},{"l":1,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"delete"}}},{"l":4,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"function","s":"find"}}},{"l":6,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}],["tools",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"dict","k":[["'delete'",{"r":"2"}],["'find'",{"r":"3"}]]}}},{"l":8,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}],["tools",{"r":"4"}],["guarded",{"r":"5"}]]}],"o":0,"h":{"5":{"t":"function","s":"guarded"}}},{"l":13,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}],["tools",{"r":"4"}],["guarded",{"r":"5"}],["go",{"r":"6"}]]}],"o":0,"h":{"6":{"t":"function","s":"go"}}},{"l":13,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}],["tools",{"r":"4"}],["guarded",{"r":"5"}],["go",{"r":"6"}]],"l":19},{"n":"go","v":[["name","'delete'"],["answer","False"]]}],"o":0,"e":"call"},{"l":14,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","False"],["call",{"r":"7"}]]}],"o":0,"h":{"7":{"t":"dict","k":[["'name'","'delete'"],["'args'",{"r":"8"}]]},"8":{"t":"dict","k":[["'name'","'Fog'"]]}}},{"l":8,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","False"],["call",{"r":"7"}]],"l":16},{"n":"guarded","v":[["call",{"r":"7"}],["tools",{"r":"4"}],["risky",{"r":"9"}],["ok",{"r":"10"}]]}],"o":0,"e":"call","h":{"9":{"t":"set","i":["'delete'"]},"10":{"t":"function","s":"lambda","k":[["answer","False"]]}}},{"l":9,"f":[0,0,{"n":"guarded","v":[["call",{"r":"7"}],["tools",{"r":"4"}],["risky",{"r":"9"}],["ok",{"r":"10"}],["name","'delete'"]]}],"o":0},{"l":10,"o":0,"b":1},{"l":11,"o":0,"e":"return","rv":"'refused'"},{"l":16,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","False"],["call",{"r":"7"}]]}],"o":0,"e":"return","rv":"'refused'"},{"l":13,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","True"]]}],"o":0,"e":"call"},{"l":14,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","True"],["call",{"r":"11"}]]}],"o":0,"h":{"11":{"t":"dict","k":[["'name'","'delete'"],["'args'",{"r":"12"}]]},"12":{"t":"dict","k":[["'name'","'Fog'"]]}}},{"l":8,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","True"],["call",{"r":"11"}]],"l":16},{"n":"guarded","v":[["call",{"r":"11"}],["tools",{"r":"4"}],["risky",{"r":"13"}],["ok",{"r":"14"}]]}],"o":0,"e":"call","h":{"13":{"t":"set","i":["'delete'"]},"14":{"t":"function","s":"lambda","k":[["answer","True"]]}}},{"l":9,"f":[0,0,{"n":"guarded","v":[["call",{"r":"11"}],["tools",{"r":"4"}],["risky",{"r":"13"}],["ok",{"r":"14"}],["name","'delete'"]]}],"o":0},{"l":10,"o":0,"b":0},{"l":1,"f":[0,0,{"n":"guarded","v":[["call",{"r":"11"}],["tools",{"r":"4"}],["risky",{"r":"13"}],["ok",{"r":"14"}],["name","'delete'"]],"l":12},{"n":"delete","v":[["name","'Fog'"]]}],"o":0,"e":"call"},{"l":2,"o":0,"h":{"1":{"t":"list","i":["'Fog'"]}}},{"l":3,"o":0,"e":"return","rv":"'deleted'"},{"l":12,"f":[0,0,{"n":"guarded","v":[["call",{"r":"11"}],["tools",{"r":"4"}],["risky",{"r":"13"}],["ok",{"r":"14"}],["name","'delete'"]]}],"o":0,"e":"return","rv":"'deleted'"},{"l":16,"f":[0,{"n":"go","v":[["name","'delete'"],["answer","True"],["call",{"r":"11"}]]}],"o":0,"e":"return","rv":"'deleted'"},{"l":13,"f":[0,{"n":"go","v":[["name","'find'"],["answer","False"]]}],"o":0,"e":"call"},{"l":14,"f":[0,{"n":"go","v":[["name","'find'"],["answer","False"],["call",{"r":"15"}]]}],"o":0,"h":{"15":{"t":"dict","k":[["'name'","'find'"],["'args'",{"r":"16"}]]},"16":{"t":"dict","k":[["'name'","'Fog'"]]}}},{"l":8,"f":[0,{"n":"go","v":[["name","'find'"],["answer","False"],["call",{"r":"15"}]],"l":16},{"n":"guarded","v":[["call",{"r":"15"}],["tools",{"r":"4"}],["risky",{"r":"17"}],["ok",{"r":"18"}]]}],"o":0,"e":"call","h":{"17":{"t":"set","i":["'delete'"]},"18":{"t":"function","s":"lambda","k":[["answer","False"]]}}},{"l":9,"f":[0,0,{"n":"guarded","v":[["call",{"r":"15"}],["tools",{"r":"4"}],["risky",{"r":"17"}],["ok",{"r":"18"}],["name","'find'"]]}],"o":0},{"l":10,"o":0,"b":0},{"l":4,"f":[0,0,{"n":"guarded","v":[["call",{"r":"15"}],["tools",{"r":"4"}],["risky",{"r":"17"}],["ok",{"r":"18"}],["name","'find'"]],"l":12},{"n":"find","v":[["name","'Fog'"]]}],"o":0,"e":"call"},{"l":5,"o":0,"e":"return","rv":"'shelf 4'"},{"l":12,"f":[0,0,{"n":"guarded","v":[["call",{"r":"15"}],["tools",{"r":"4"}],["risky",{"r":"17"}],["ok",{"r":"18"}],["name","'find'"]]}],"o":0,"e":"return","rv":"'shelf 4'"},{"l":16,"f":[0,{"n":"go","v":[["name","'find'"],["answer","False"],["call",{"r":"15"}]]}],"o":0,"e":"return","rv":"'shelf 4'"},{"l":19,"f":[{"n":"main","v":[["done",{"r":"1"}],["delete",{"r":"2"}],["find",{"r":"3"}],["tools",{"r":"4"}],["guarded",{"r":"5"}],["go",{"r":"6"}],["r",{"r":"19"}]]}],"o":0,"h":{"19":{"t":"list","i":["'refused'",{"r":"20"},"'deleted'",{"r":"21"},"'shelf 4'"]},"20":{"t":"list","i":[]},"21":{"t":"list","i":["'Fog'"]}}}],"out":""},"el0z041":{"steps":[{"l":0,"f":[{"n":"main","v":[["TOPICS",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"set","i":["'late'","'card'","'lost'"]}}},{"l":1,"f":[{"n":"main","v":[["TOPICS",{"r":"1"}],["topic",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"topic"}}}],"out":""},"fo04xn5w":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["find_json",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"find_json"}}}],"out":""},"rf5fo034":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["tokens",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"tokens"}}}],"out":""}}`);export{o as default,l as traces};

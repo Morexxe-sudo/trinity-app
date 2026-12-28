@@ -1,0 +1,39 @@
+import{J as n,K as t,M as e}from"../make-B3NwVEBQ.js";import"../grade-MwJCTwmX.js";import"../index-BL-_oYNG.js";const r=n("py3-u5-code","Modules","P3.5",[t("Round a Pizza","cookie",1,"Write `area(d)`: the area of a pizza with the diameter `d`, rounded to a whole number. The formula is π times r², and π is in the module `math`.",`from math import pi
+
+def area(d):
+    return round(pi * (d / 2) ** 2)`,"The radius is half of the diameter. With `import math` you write `math.pi`.","Import `pi`. The radius `r` is half of the diameter.",{tests:{"area(30)":"707","area(2)":"3"},keys:["import","from","math","pi","def","return","round(","** 2"]}),t("Normal Day","weather",1,"Write `normal(temps)`. It returns the **median**: the number in the middle after sorting. The module `statistics` can do this for you.",`import statistics
+
+def normal(temps):
+    return statistics.median(temps)`,"One very hot day changes the average a lot, but the median hardly at all.","Import `statistics` and use the function with this name.",{tests:{"normal([12, 40, 14])":"14","normal([3, 5])":"4.0"},keys:["import","statistics","def","return",".median("]}),e("Forgotten Module",1,"The program should print the square root of 81. Python says that `math` isn’t defined.","print(math.sqrt(81))",`import math
+print(math.sqrt(81))`,"Before you use a module, you must import it. Imports stand at the top of the file.","One line is missing at the top.",{out:"9.0"}),e("Imported, but Called Wrong",1,"The program imports `choice` directly. The last line still stops with a `NameError`.",`from random import choice
+snack = random.choice(["nuts", "cake"])`,`from random import choice
+snack = choice(["nuts", "cake"])`,"`from random import choice` gives you only the name `choice`. The name `random` exists only after `import random`.","Which name did you import?",{tests:{'snack in ("nuts", "cake")':"True"}}),t("Shuffle a Copy","playing-cards",2,"Write `mixed(cards)`. It returns a **new** list with the same cards in a random order. `random.shuffle` changes a list, so be careful with the list of the caller.",`import random
+
+def mixed(cards):
+    new = cards.copy()
+    random.shuffle(new)
+    return new`,"`shuffle` changes the list and returns `None`. So first make a copy, and shuffle that. `random.sample(cards, len(cards))` also works.","`shuffle` returns `None` and changes its list. What must you do before that?",{then:`deck = ["7", "8", "9", "K"]
+hand = mixed(deck)`,tests:{"sorted(hand)":"['7', '8', '9', 'K']",deck:"['7', '8', '9', 'K']","hand is deck":"False"},keys:["import","random","def","cards",".copy()",".shuffle(","return"]}),t("Only Clean Letters","keyboard",2,"Write `clean(text)`. It removes all punctuation signs like `!`, `?` and `,`. The module `string` has a text with all of them: `string.punctuation`.",`import string
+
+def clean(text):
+    return "".join(
+        c for c in text
+        if c not in string.punctuation)`,"You keep every character that isn’t in `string.punctuation`, and join them again.","Go through the text letter by letter, and keep a letter only if it isn’t in `string.punctuation`.",{tests:{'clean("Hi, Lou! OK?")':"'Hi Lou OK'",'clean("...")':"''"},keys:["import","string",".punctuation","def","return",'"".join(',"for","in","if","not in"]}),t("Safe Greeting File","file",2,"Complete the file: write `main()`, which prints `Hello, Lou`. Call it only if this file was started directly, not when another file imports it.",`def main():
+    print("Hello, Lou")
+
+if __name__ == "__main__":
+    main()`,"If another file imports this one, `__name__` is the name of the module, so `main()` doesn’t run.",'The `if` compares a name that Python sets with the text `"__main__"`.',{out:"Hello, Lou",need:[{re:"__name__",say:"It prints the right thing. Now call `main()` only if the file was started directly."},{re:"\\bdef\\s+main\\b",say:"Put the work into a function `main()`."}],keys:["def","main()","print(","if","__name__","==",'"__main__"']}),t("Secret Code","lock",3,"Write `pin(n)`. It returns a text with `n` random digits, all **different** from each other. Use the module `secrets`, because it is a password.",`import secrets
+
+def pin(n):
+    out = ""
+    while len(out) < n:
+        d = secrets.choice("0123456789")
+        if d not in out:
+            out += d
+    return out`,"You don’t know how many tries you need, so you use `while`. A digit that is already there is simply not added.","Choose digits until there are enough. What do you do with a digit that is already in the PIN?",{tests:{"len(pin(4))":"4","pin(6).isdigit()":"True","all(len(set(pin(5))) == 5 for _ in range(50))":"True"},need:[{re:"\\bsecrets\\b",say:"For a password, use `secrets`, not `random`."}],keys:["import","secrets",".choice(",'"0123456789"',"def","while","len(","if","not in","+=","return"]}),t("Distance on a Map","globe",3,"Write `path(points)`. It returns the length of a walk through all points `(x, y)`, rounded to 1 digit. `math.dist(a, b)` gives the distance between two points.",`import math
+
+def path(points):
+    way = 0
+    for a, b in zip(points, points[1:]):
+        way += math.dist(a, b)
+    return round(way, 1)`,"`zip(points, points[1:])` pairs every point with the next one. With one point there are no pairs, so the way is 0.","Pair every point with the one after it. You know a trick with `zip` and a slice for this.",{tests:{"path([(0, 0), (3, 4)]) == 5":"True","path([(0, 0), (3, 4), (3, 10)]) == 11":"True","path([(1, 1)]) == 0":"True"},keys:["import","math",".dist(","def","points","for","in","zip(","[1:]","+=","return","round("]})]),s=JSON.parse(`{"1onth8y21":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["normal",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"normal"}}}],"out":""},"1usuvxp1m":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["snack","'nuts'"]]}],"o":0}],"out":""},"1vnty2122":{"steps":[{"l":0,"f":[{"n":"main","v":[["main",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"main"}}},{"l":3,"o":0,"b":1},{"l":0,"f":[{"n":"main","v":[["main",{"r":"1"}]],"l":4},{"n":"main","v":[]}],"o":0,"e":"call"},{"l":1,"o":11,"e":"return"},{"l":4,"f":[{"n":"main","v":[["main",{"r":"1"}]]}],"o":11}],"out":"Hello, Lou\\n"},"cbgye04m":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["pin",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"pin"}}}],"out":""},"dmdwd23v":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["path",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"path"}}}],"out":""},"j4fv1cw":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"o":4}],"out":"9.0\\n"},"j7vulw37":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["clean",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"clean"}}}],"out":""},"lo8l021x":{"steps":[{"l":0,"f":[{"n":"main","v":[["pi","3.141592653589793"]]}],"o":0},{"l":2,"f":[{"n":"main","v":[["pi","3.141592653589793"],["area",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"area"}}}],"out":""},"mzy0s23x":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":2,"f":[{"n":"main","v":[["mixed",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"mixed"}}},{"l":6,"f":[{"n":"main","v":[["mixed",{"r":"1"}],["deck",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"list","i":["'7'","'8'","'9'","'K'"]}}},{"l":2,"f":[{"n":"main","v":[["mixed",{"r":"1"}],["deck",{"r":"2"}]],"l":7},{"n":"mixed","v":[["cards",{"r":"2"}]]}],"o":0,"e":"call"},{"l":3,"f":[0,{"n":"mixed","v":[["cards",{"r":"2"}],["new",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"list","i":["'7'","'8'","'9'","'K'"]}}},{"l":4,"o":0,"h":{"3":{"t":"list","i":["'9'","'8'","'7'","'K'"]}}},{"l":5,"o":0,"e":"return","rv":{"r":"3"}},{"l":7,"f":[{"n":"main","v":[["mixed",{"r":"1"}],["deck",{"r":"2"}],["hand",{"r":"3"}]]}],"o":0}],"out":""}}`);export{r as default,s as traces};

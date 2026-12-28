@@ -1,0 +1,95 @@
+import{J as r,K as e,M as n}from"../make-B3NwVEBQ.js";import"../grade-MwJCTwmX.js";import"../index-BL-_oYNG.js";const s=r("py6-u4-code","Decorators","P6.4",[e("Say It Twice","speaker",1,"Write the decorator `twice`. The text that the function returns comes back two times, with a space between. The function has no arguments.",`def twice(f):
+    def inner():
+        text = f()
+        return text + " " + text
+    return inner`,"A decorator gets a function and returns a new one. The original is called only once.","A function in a function. The inner one calls `f()`, and the outer one returns the inner one, without brackets.",{then:`@twice
+def hello():
+    return "hi"`,tests:{"hello()":"'hi hi'"},keys:["def","twice(f):","inner():","f()","return","inner"]}),e("Count the Calls","mouse",1,"Write the decorator `counted`. It writes in the dict `calls` how often each function was called, under its name. The function works as before, with any arguments.",`def counted(f):
+    @wraps(f)
+    def inner(*args, **kwargs):
+        name = f.__name__
+        calls[name] = calls.get(name, 0) + 1
+        return f(*args, **kwargs)
+    return inner`,"`f.__name__` is the name of the function. The wrapper adds 1 and then passes everything on.","`f.__name__` gives the name. Don’t forget to pass the arguments on, and to return the result.",{given:`from functools import wraps
+calls = {}`,then:`@counted
+def add(a, b=1):
+    return a + b
+got = add(2), add(2, b=5)`,tests:{got:"(3, 7)",calls:"{'add': 2}"},keys:["def","counted(f):","@wraps(f)","inner(*args, **kwargs):","f.__name__","calls",".get(","+ 1","return","f(*args, **kwargs)","inner"]}),n("The Result Gets Lost",1,"`add(2, 3)` should still return 5 with the decorator. But it returns `None`.",`def noted(f):
+    @wraps(f)
+    def wrapper(*args):
+        notes.append(f.__name__)
+        f(*args)
+    return wrapper`,`def noted(f):
+    @wraps(f)
+    def wrapper(*args):
+        notes.append(f.__name__)
+        return f(*args)
+    return wrapper`,"The wrapper takes the place of the function, so it must also return the result.","What does the wrapper give back?",{given:`from functools import wraps
+notes = []`,then:`@noted
+def add(a, b):
+    return a + b`,tests:{"add(2, 3)":"5",notes:"['add']"}}),e("Never Below Zero","chart",2,"Write the decorator `positive`. If the function returns a number below 0, you get 0 instead. The name of the function must stay the same.",`def positive(f):
+    @wraps(f)
+    def inner(*args, **kwargs):
+        return max(0, f(*args, **kwargs))
+    return inner`,"`wraps` copies the name to the wrapper. Only the middle line is special here, the rest is the same in most decorators.","Call `f`, then look at its result. Which line keeps the name of the function?",{given:"from functools import wraps",then:`@positive
+def left(money, price):
+    return money - price`,tests:{"left(10, 4)":"6","left(money=3, price=9)":"0","left.__name__":"'left'"},keys:["def","positive(f):","@wraps(f)","inner(*args, **kwargs):","return","max(","f(*args, **kwargs)","inner"]}),e("Only for Members","idcard",2,"Write the decorator `members_only`. The first argument is always a name. If it isn’t in the set `members`, raise a `PermissionError` and don’t call the function.",`def members_only(f):
+    @wraps(f)
+    def inner(name, *args):
+        if name not in members:
+            raise PermissionError(name)
+        return f(name, *args)
+    return inner`,"The check stands in one place, and you can put it on any function with one line.","The wrapper can have a normal first parameter, and then `*args`. Check the name before you call `f`.",{given:`from functools import wraps
+members = {"Lou", "Ines"}`,then:`@members_only
+def borrow(name, book):
+    return f"{name} has {book}"
+try:
+    borrow("Tom", "Fog")
+    no = "no error"
+except PermissionError:
+    no = "refused"`,tests:{'borrow("Lou", "Fog")':"'Lou has Fog'",no:"'refused'"},keys:["def","members_only(f):","@wraps(f)","inner(name, *args):","if","not in","raise","PermissionError(","return","f(name, *args)","inner"]}),e("Event List","doorbell",2,'Write `on(event)`, a decorator with a setting. `@on("start")` adds the function to the list for this event in the dict `events`. Then write `fire(event)`: it calls all functions of this event and returns a list of their results.',`def on(event):
+    def deco(f):
+        events.setdefault(event, []).append(f)
+        return f
+    return deco
+
+def fire(event):
+    todo = events.get(event, [])
+    return [f() for f in todo]`,"The decorator only registers the function, so there is no wrapper. Many programs with buttons or web pages work like this.","You need two levels: the setting, then the function. There is nothing to wrap: store `f`, return `f`.",{given:"events = {}",then:`@on("start")
+def lamp():
+    return "lamp on"
+@on("start")
+def tea():
+    return "tea ready"`,tests:{'fire("start")':"['lamp on', 'tea ready']",'fire("stop")':"[]","tea()":"'tea ready'"},keys:["def","on(event):","deco(f):","events",".setdefault(","[]",".append(","return","fire(event):","for","in",".get("]}),n("It Runs While Python Reads",2,"The decorator `shout` should make the result loud at every **call**. But Python calls the function already at the `@` line, and then the program crashes.",`def shout(f):
+    return f().upper()`,`def shout(f):
+    def wrapper():
+        return f().upper()
+    return wrapper`,"A decorator must give back a **function**. The work belongs into the wrapper, so it happens later, at each call.","The decorator needs an inner function that it returns.",{given:"calls = []",then:`@shout
+def hi():
+    calls.append(1)
+    return "hi"
+before = len(calls)`,tests:{before:"0","hi()":"'HI'"}}),e("Between Two Values","scales",3,"Write `clamp(low, high)`, a decorator with two settings. The result of the function is never below `low` and never above `high`.",`def clamp(low, high):
+    def deco(f):
+        @wraps(f)
+        def inner(*args, **kwargs):
+            x = f(*args, **kwargs)
+            return max(low, min(high, x))
+        return inner
+    return deco`,"Three levels: the settings, the function, the call. Each level returns the next one.","Three functions, one inside the other. Each one returns the next, without brackets.",{given:"from functools import wraps",then:`@clamp(0, 10)
+def louder(v, by=3):
+    return v + by`,tests:{"louder(5)":"8","louder(9)":"10","louder(2, by=-7)":"0","louder.__name__":"'louder'"},keys:["def","clamp(low, high):","deco(f):","@wraps(f)","inner(*args, **kwargs):","f(*args, **kwargs)","return","max(","min(","inner","deco"]}),e("Check the Types","shield",3,'Write the decorator `checked`. It reads the type hints of the function. If an argument has another type, it raises a `TypeError` with the name of the parameter. `f.__annotations__` is a dict like `{"name": str, "n": int}`.',`def checked(f):
+    hints = f.__annotations__
+    @wraps(f)
+    def inner(*args):
+        for name, x in zip(hints, args):
+            if not isinstance(x, hints[name]):
+                raise TypeError(name)
+        return f(*args)
+    return inner`,"The hints are in the same order as the parameters, so `zip` puts each name together with its argument. Python itself ignores the hints when a program runs.","Go through the names and the arguments together with `zip`. `isinstance(x, hints[name])` does the check.",{given:"from functools import wraps",then:`@checked
+def label(name: str, n: int):
+    return name * n
+try:
+    label("ab", "2")
+    bad = "no error"
+except TypeError as e:
+    bad = str(e)`,tests:{'label("ab", 2)':"'abab'",bad:"'n'"},keys:["def","checked(f):","f.__annotations__","@wraps(f)","inner(*args):","for","in","zip(","if","not","isinstance(","raise","TypeError(","return","f(*args)","inner"]})]),i=JSON.parse(`{"1m0dxrs5p":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["notes",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"list","i":[]}}},{"l":2,"f":[{"n":"main","v":[["notes",{"r":"1"}],["noted",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"noted"}}},{"l":2,"f":[{"n":"main","v":[["notes",{"r":"1"}],["noted",{"r":"2"}]],"l":9},{"n":"noted","v":[["f",{"r":"3"}]]}],"o":0,"e":"call","h":{"3":{"t":"function","s":"add"}}},{"l":4,"f":[0,{"n":"noted","v":[["f",{"r":"3"}],["wrapper",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"function","s":"add","k":[["f",{"r":"3"}]]}}},{"l":7,"o":0,"e":"return","rv":{"r":"4"}},{"l":9,"f":[{"n":"main","v":[["notes",{"r":"1"}],["noted",{"r":"2"}],["add",{"r":"4"}]]}],"o":0}],"out":""},"1opy98abq":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["checked",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"checked"}}},{"l":1,"f":[{"n":"main","v":[["checked",{"r":"1"}]],"l":11},{"n":"checked","v":[["f",{"r":"2"}]]}],"o":0,"e":"call","h":{"2":{"t":"function","s":"label"}}},{"l":2,"f":[0,{"n":"checked","v":[["f",{"r":"2"}],["hints",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"dict","k":[["'name'","str"],["'n'","int"]]}}},{"l":4,"f":[0,{"n":"checked","v":[["f",{"r":"2"}],["inner",{"r":"4"}],["hints",{"r":"3"}]]}],"o":0,"h":{"4":{"t":"function","s":"label","k":[["f",{"r":"2"}],["hints",{"r":"3"}]]}}},{"l":9,"o":0,"e":"return","rv":{"r":"4"}},{"l":11,"f":[{"n":"main","v":[["checked",{"r":"1"}],["label",{"r":"4"}]]}],"o":0},{"l":13,"o":0},{"l":4,"f":[{"n":"main","v":[["checked",{"r":"1"}],["label",{"r":"4"}]],"l":14},{"n":"inner","v":[["args",{"r":"5"}],["f",{"r":"2"}],["hints",{"r":"3"}]],"b":["f","hints"]}],"o":0,"e":"call","h":{"5":{"t":"tuple","i":["'ab'","'2'"]}}},{"l":5,"f":[0,{"n":"inner","v":[["args",{"r":"5"}],["name","'name'"],["x","'ab'"],["f",{"r":"2"}],["hints",{"r":"3"}]],"b":["f","hints"]}],"o":0,"t":[5,1],"b":1},{"l":6,"o":0,"t":[5,1],"b":0},{"l":5,"f":[0,{"n":"inner","v":[["args",{"r":"5"}],["name","'n'"],["x","'2'"],["f",{"r":"2"}],["hints",{"r":"3"}]],"b":["f","hints"]}],"o":0,"t":[5,2],"b":1},{"l":6,"o":0,"t":[5,2],"b":1},{"l":7,"o":0,"t":[5,2],"e":"exc","err":"TypeError: n"},{"l":14,"f":[{"n":"main","v":[["checked",{"r":"1"}],["label",{"r":"4"}]]}],"o":0,"e":"exc","err":"TypeError: n"},{"l":16,"f":[{"n":"main","v":[["checked",{"r":"1"}],["label",{"r":"4"}],["e",{"r":"6"}]]}],"o":0,"e":"catch","err":"TypeError: n","h":{"6":{"t":"TypeError","s":"n"}}},{"l":17,"f":[{"n":"main","v":[["checked",{"r":"1"}],["label",{"r":"4"}],["bad","'n'"]]}],"o":0}],"out":""},"1ue6auw5s":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["positive",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"positive"}}},{"l":1,"f":[{"n":"main","v":[["positive",{"r":"1"}]],"l":7},{"n":"positive","v":[["f",{"r":"2"}]]}],"o":0,"e":"call","h":{"2":{"t":"function","s":"left"}}},{"l":3,"f":[0,{"n":"positive","v":[["f",{"r":"2"}],["inner",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"function","s":"left","k":[["f",{"r":"2"}]]}}},{"l":5,"o":0,"e":"return","rv":{"r":"3"}},{"l":7,"f":[{"n":"main","v":[["positive",{"r":"1"}],["left",{"r":"3"}]]}],"o":0}],"out":""},"1uiwmdt83":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["calls",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"dict","k":[]}}},{"l":2,"f":[{"n":"main","v":[["calls",{"r":"1"}],["counted",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"counted"}}},{"l":2,"f":[{"n":"main","v":[["calls",{"r":"1"}],["counted",{"r":"2"}]],"l":10},{"n":"counted","v":[["f",{"r":"3"}]]}],"o":0,"e":"call","h":{"3":{"t":"function","s":"add"}}},{"l":4,"f":[0,{"n":"counted","v":[["f",{"r":"3"}],["inner",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"function","s":"add","k":[["f",{"r":"3"}]]}}},{"l":8,"o":0,"e":"return","rv":{"r":"4"}},{"l":10,"f":[{"n":"main","v":[["calls",{"r":"1"}],["counted",{"r":"2"}],["add",{"r":"4"}]]}],"o":0},{"l":4,"f":[{"n":"main","v":[["calls",{"r":"1"}],["counted",{"r":"2"}],["add",{"r":"4"}]],"l":12},{"n":"inner","v":[["args",{"r":"5"}],["kwargs",{"r":"6"}],["f",{"r":"3"}]],"b":["f"]}],"o":0,"e":"call","h":{"5":{"t":"tuple","i":["2"]},"6":{"t":"dict","k":[]}}},{"l":5,"f":[0,{"n":"inner","v":[["args",{"r":"5"}],["kwargs",{"r":"6"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"]}],"o":0},{"l":6,"o":0,"h":{"1":{"t":"dict","k":[["'add'","1"]]}}},{"l":10,"f":[0,{"n":"inner","v":[["args",{"r":"5"}],["kwargs",{"r":"6"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"],"l":7},{"n":"add","v":[["a","2"],["b","1"]]}],"o":0,"e":"call"},{"l":11,"o":0,"e":"return","rv":"3"},{"l":7,"f":[0,{"n":"inner","v":[["args",{"r":"5"}],["kwargs",{"r":"6"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"]}],"o":0,"e":"return","rv":"3"},{"l":4,"f":[0,{"n":"inner","v":[["args",{"r":"7"}],["kwargs",{"r":"8"}],["f",{"r":"3"}]],"b":["f"]}],"o":0,"e":"call","h":{"7":{"t":"tuple","i":["2"]},"8":{"t":"dict","k":[["'b'","5"]]}}},{"l":5,"f":[0,{"n":"inner","v":[["args",{"r":"7"}],["kwargs",{"r":"8"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"]}],"o":0},{"l":6,"o":0,"h":{"1":{"t":"dict","k":[["'add'","2"]]}}},{"l":10,"f":[0,{"n":"inner","v":[["args",{"r":"7"}],["kwargs",{"r":"8"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"],"l":7},{"n":"add","v":[["a","2"],["b","5"]]}],"o":0,"e":"call"},{"l":11,"o":0,"e":"return","rv":"7"},{"l":7,"f":[0,{"n":"inner","v":[["args",{"r":"7"}],["kwargs",{"r":"8"}],["name","'add'"],["f",{"r":"3"}]],"b":["f"]}],"o":0,"e":"return","rv":"7"},{"l":12,"f":[{"n":"main","v":[["calls",{"r":"1"}],["counted",{"r":"2"}],["add",{"r":"4"}],["got",{"r":"9"}]]}],"o":0,"h":{"9":{"t":"tuple","i":["3","7"]}}}],"out":""},"3ue0408a":{"steps":[{"l":0,"f":[{"n":"main","v":[["events",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"dict","k":[]}}},{"l":1,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"on"}}},{"l":7,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}],["fire",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"function","s":"fire"}}},{"l":1,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}],["fire",{"r":"3"}]],"l":11},{"n":"on","v":[["event","'start'"]]}],"o":0,"e":"call"},{"l":2,"f":[0,{"n":"on","v":[["event","'start'"],["deco",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"function","s":"deco","k":[["event","'start'"]]}}},{"l":5,"o":0,"e":"return","rv":{"r":"4"}},{"l":2,"f":[0,{"n":"deco","v":[["f",{"r":"5"}],["event","'start'"]],"b":["event"]}],"o":0,"e":"call","h":{"5":{"t":"function","s":"lamp"}}},{"l":3,"o":0,"h":{"1":{"t":"dict","k":[["'start'",{"r":"6"}]]},"6":{"t":"list","i":[{"r":"5"}]}}},{"l":4,"o":0,"e":"return","rv":{"r":"5"}},{"l":11,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}],["fire",{"r":"3"}],["lamp",{"r":"5"}]]}],"o":0},{"l":1,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}],["fire",{"r":"3"}],["lamp",{"r":"5"}]],"l":14},{"n":"on","v":[["event","'start'"]]}],"o":0,"e":"call"},{"l":2,"f":[0,{"n":"on","v":[["event","'start'"],["deco",{"r":"7"}]]}],"o":0,"h":{"7":{"t":"function","s":"deco","k":[["event","'start'"]]}}},{"l":5,"o":0,"e":"return","rv":{"r":"7"}},{"l":2,"f":[0,{"n":"deco","v":[["f",{"r":"8"}],["event","'start'"]],"b":["event"]}],"o":0,"e":"call","h":{"8":{"t":"function","s":"tea"}}},{"l":3,"o":0,"h":{"6":{"t":"list","i":[{"r":"5"},{"r":"8"}]}}},{"l":4,"o":0,"e":"return","rv":{"r":"8"}},{"l":14,"f":[{"n":"main","v":[["events",{"r":"1"}],["on",{"r":"2"}],["fire",{"r":"3"}],["lamp",{"r":"5"}],["tea",{"r":"8"}]]}],"o":0}],"out":""},"4zbklp4i":{"steps":[{"l":0,"f":[{"n":"main","v":[["calls",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"list","i":[]}}},{"l":1,"f":[{"n":"main","v":[["calls",{"r":"1"}],["shout",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"shout"}}},{"l":1,"f":[{"n":"main","v":[["calls",{"r":"1"}],["shout",{"r":"2"}]],"l":6},{"n":"shout","v":[["f",{"r":"3"}]]}],"o":0,"e":"call","h":{"3":{"t":"function","s":"hi"}}},{"l":2,"f":[0,{"n":"shout","v":[["f",{"r":"3"}],["wrapper",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"function","s":"wrapper","k":[["f",{"r":"3"}]]}}},{"l":4,"o":0,"e":"return","rv":{"r":"4"}},{"l":6,"f":[{"n":"main","v":[["calls",{"r":"1"}],["shout",{"r":"2"}],["hi",{"r":"4"}]]}],"o":0},{"l":9,"f":[{"n":"main","v":[["calls",{"r":"1"}],["shout",{"r":"2"}],["hi",{"r":"4"}],["before","0"]]}],"o":0}],"out":""},"mae6o87z":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["clamp",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"clamp"}}},{"l":1,"f":[{"n":"main","v":[["clamp",{"r":"1"}]],"l":10},{"n":"clamp","v":[["low","0"],["high","10"]]}],"o":0,"e":"call"},{"l":2,"f":[0,{"n":"clamp","v":[["low","0"],["high","10"],["deco",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"deco","k":[["high","10"],["low","0"]]}}},{"l":8,"o":0,"e":"return","rv":{"r":"2"}},{"l":2,"f":[0,{"n":"deco","v":[["f",{"r":"3"}],["high","10"],["low","0"]],"b":["high","low"]}],"o":0,"e":"call","h":{"3":{"t":"function","s":"louder"}}},{"l":4,"f":[0,{"n":"deco","v":[["f",{"r":"3"}],["inner",{"r":"4"}],["high","10"],["low","0"]],"b":["high","low"]}],"o":0,"h":{"4":{"t":"function","s":"louder","k":[["f",{"r":"3"}],["high","10"],["low","0"]]}}},{"l":7,"o":0,"e":"return","rv":{"r":"4"}},{"l":10,"f":[{"n":"main","v":[["clamp",{"r":"1"}],["louder",{"r":"4"}]]}],"o":0}],"out":""},"u96ykbb2":{"steps":[{"l":0,"f":[{"n":"main","v":[]}],"o":0},{"l":1,"f":[{"n":"main","v":[["members",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"set","i":["'Ines'","'Lou'"]}}},{"l":2,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}]]}],"o":0,"h":{"2":{"t":"function","s":"members_only"}}},{"l":2,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}]],"l":10},{"n":"members_only","v":[["f",{"r":"3"}]]}],"o":0,"e":"call","h":{"3":{"t":"function","s":"borrow"}}},{"l":4,"f":[0,{"n":"members_only","v":[["f",{"r":"3"}],["inner",{"r":"4"}]]}],"o":0,"h":{"4":{"t":"function","s":"borrow","k":[["f",{"r":"3"}]]}}},{"l":8,"o":0,"e":"return","rv":{"r":"4"}},{"l":10,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}],["borrow",{"r":"4"}]]}],"o":0},{"l":12,"o":0},{"l":4,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}],["borrow",{"r":"4"}]],"l":13},{"n":"inner","v":[["name","'Tom'"],["args",{"r":"5"}],["f",{"r":"3"}]],"b":["f"]}],"o":0,"e":"call","h":{"5":{"t":"tuple","i":["'Fog'"]}}},{"l":5,"o":0,"b":1},{"l":6,"o":0,"e":"exc","err":"PermissionError: Tom"},{"l":13,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}],["borrow",{"r":"4"}]]}],"o":0,"e":"exc","err":"PermissionError: Tom"},{"l":15,"o":0,"e":"catch","err":"PermissionError: Tom"},{"l":16,"f":[{"n":"main","v":[["members",{"r":"1"}],["members_only",{"r":"2"}],["borrow",{"r":"4"}],["no","'refused'"]]}],"o":0}],"out":""},"up6xx73r":{"steps":[{"l":0,"f":[{"n":"main","v":[["twice",{"r":"1"}]]}],"o":0,"h":{"1":{"t":"function","s":"twice"}}},{"l":0,"f":[{"n":"main","v":[["twice",{"r":"1"}]],"l":6},{"n":"twice","v":[["f",{"r":"2"}]]}],"o":0,"e":"call","h":{"2":{"t":"function","s":"hello"}}},{"l":1,"f":[0,{"n":"twice","v":[["f",{"r":"2"}],["inner",{"r":"3"}]]}],"o":0,"h":{"3":{"t":"function","s":"inner","k":[["f",{"r":"2"}]]}}},{"l":4,"o":0,"e":"return","rv":{"r":"3"}},{"l":6,"f":[{"n":"main","v":[["twice",{"r":"1"}],["hello",{"r":"3"}]]}],"o":0}],"out":""}}`);export{s as default,i as traces};
